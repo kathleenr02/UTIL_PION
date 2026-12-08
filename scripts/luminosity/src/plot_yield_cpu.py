@@ -188,6 +188,13 @@ def calc_yield():
         boilSlopeUncer = 0.17/10000 + 0.69/10000 #statistical + systematic uncertainty
         boilingCorr = 1 - (yield_dict["current"]*makeList("curr_corr")*(boilSlope))         
         uncer_boilingCorr = (yield_dict["current"]*makeList("curr_corr")*boilSlopeUncer)**2 + (boilSlope*uncer_Current)**2
+
+    # if target == 'LD2':
+    #     boilSlope = 3.383/10000 # boiling correction added by KR 14/09/26
+    #     boilSlopeUncer = 0.357/10000 + 0.863/10000 # statistical + systematic uncertainty
+    #     boilingCorr = 1 - (yield_dict["current"]*makeList("curr_corr")*boilSlope)
+    #     uncer_boilingCorr = (yield_dict["current"]*makeList("curr_corr")*boilSlopeUncer)**2 + (boilSlope*uncer_Current)**2
+
     else:
         boilingCorr = 1
         uncer_boilingCorr = 0
@@ -240,8 +247,8 @@ def calc_yield():
     
     uncern_TLT = np.sqrt(makeList("accp_edtm")/makeList("sent_edtm_PS")**2+makeList("accp_edtm")**2/makeList("sent_edtm_PS")**4)
    
-    uncern_TLT_ELT_SHMS = TLT_ELT_SHMS*((makeList("CPULT_scaler_uncern")/makeList("CPULT_scaler"))**2 + (uncer_rateSHMSCorr/rateSHMSCorr)**2)
-    uncern_TLT_ELT_HMS = TLT_ELT_HMS*((makeList("CPULT_scaler_uncern")/makeList("CPULT_scaler"))**2 + (uncer_rateHMSCorr/rateHMSCorr)**2)
+    uncern_TLT_ELT_SHMS = TLT_ELT_SHMS*np.sqrt((makeList("CPULT_scaler_uncern")/makeList("CPULT_scaler"))**2 + (uncer_rateSHMSCorr/rateSHMSCorr)**2)
+    uncern_TLT_ELT_HMS = TLT_ELT_HMS*np.sqrt((makeList("CPULT_scaler_uncern")/makeList("CPULT_scaler"))**2 + (uncer_rateHMSCorr/rateHMSCorr)**2)
     
     #uncern_TLT_ELT = np.sqrt((ELT2*(1-ELT2))/100)
     
@@ -286,8 +293,8 @@ def calc_yield():
     else:    
             SHMS_DataRate = makeList("SHMSTRIG_scaler")/(makeList("time")*makeList("SHMS_PS"))
             yield_SHMS_scaler = (yield_dict["SHMS_scaler_accp"])/(makeList("charge")*makeList("curr_corr")*yield_dict["SHMS3of4ELT"]*yield_dict["boilingCorr"])
-            yield_SHMS_notrack = (makeList("p_int_etotnorm_evts")*makeList("SHMS_PS"))/(makeList("charge")*makeList("curr_corr")*yield_dict["pTLT"]*yield_dict["boilingCorr"])
-            yield_SHMS_track = (makeList("p_int_etottracknorm_evts")*makeList("SHMS_PS"))/(makeList("charge")*makeList("curr_corr")*yield_dict["pTLT"]*makeList("SHMS_track")*yield_dict["boilingCorr"])
+            yield_SHMS_notrack = (makeList("p_int_etotnorm_evts")*makeList("SHMS_PS"))/(makeList("charge")*makeList("curr_corr")*yield_dict["TLT_ELT_SHMS"]*yield_dict["boilingCorr"])
+            yield_SHMS_track = (makeList("p_int_etottracknorm_evts")*makeList("SHMS_PS"))/(makeList("charge")*makeList("curr_corr")*yield_dict["TLT_ELT_SHMS"]*makeList("SHMS_track")*yield_dict["boilingCorr"])
             yield_SHMS_CPULT_notrack = (makeList("p_int_etotnorm_evts")*makeList("SHMS_PS"))/(makeList("charge")*makeList("curr_corr")*yield_dict["CPULT_phys"]*yield_dict["boilingCorr"])
             yield_SHMS_CPULT_track = (makeList("p_int_etottracknorm_evts")*makeList("SHMS_PS"))/(makeList("charge")*makeList("curr_corr")*yield_dict["CPULT_phys"]*makeList("SHMS_track")*yield_dict["boilingCorr"])
             
@@ -329,6 +336,7 @@ def calc_yield():
     HMS_scaler_accp = makeList("HMSTRIG_scaler")-makeList("sent_edtm") # Returns reasonable yields    
     yield_dict.update({"HMS_scaler_accp" : HMS_scaler_accp})
 
+
     # Calculate yield values
     if(makeList("HMS_PS")[0] == None or makeList("HMS_PS")[0] == -1 or makeList("HMS_PS").any() == 0):
         NO_HMS = True
@@ -347,8 +355,8 @@ def calc_yield():
     else:
             HMS_DataRate = makeList("HMSTRIG_scaler")/(makeList("time")*makeList("HMS_PS"))
             yield_HMS_scaler = (yield_dict["HMS_scaler_accp"])/(makeList("charge")*makeList("curr_corr")*yield_dict["HMS3of4ELT"]*yield_dict["boilingCorr"])
-            yield_HMS_notrack = (makeList("h_int_etotnorm_evts")*makeList("HMS_PS"))/(makeList("charge")*makeList("curr_corr")*yield_dict["hTLT"]*yield_dict["boilingCorr"])
-            yield_HMS_track = (makeList("h_int_etottracknorm_evts")*makeList("HMS_PS"))/(makeList("charge")*makeList("curr_corr")*yield_dict["hTLT"]*makeList("HMS_track")*yield_dict["boilingCorr"])
+            yield_HMS_notrack = (makeList("h_int_etotnorm_evts")*makeList("HMS_PS"))/(makeList("charge")*makeList("curr_corr")*yield_dict["TLT_ELT_HMS"]*yield_dict["boilingCorr"])
+            yield_HMS_track = (makeList("h_int_etottracknorm_evts")*makeList("HMS_PS"))/(makeList("charge")*makeList("curr_corr")*yield_dict["TLT_ELT_HMS"]*makeList("HMS_track")*yield_dict["boilingCorr"])
             yield_HMS_CPULT_notrack = (makeList("h_int_etotnorm_evts")*makeList("HMS_PS"))/(makeList("charge")*makeList("curr_corr")*yield_dict["CPULT_phys"]*yield_dict["boilingCorr"])
             yield_HMS_CPULT_track = (makeList("h_int_etottracknorm_evts")*makeList("HMS_PS"))/(makeList("charge")*makeList("curr_corr")*yield_dict["CPULT_phys"]*makeList("HMS_track")*yield_dict["boilingCorr"])
 
@@ -751,6 +759,16 @@ def calc_yield():
             
             yield_dict.update({"uncern_yieldRel_HMS_CPULT_notrack" : 0})
             yield_dict.update({"uncern_yieldRel_HMS_CPULT_track" : 0})
+
+    for i in range(len(makeList("run number"))):
+        print(
+            makeList("run number")[i],
+            "TLT_ELT_HMS=", yield_dict["TLT_ELT_HMS"][i],
+            "CPULT=", yield_dict["CPULT_phys"][i],
+            "HMS3of4ELT=", yield_dict["HMS3of4ELT"][i],
+            "yield=", yield_HMS_notrack[i] if 'yield_HMS_notrack' in locals() else "NA"
+        )
+
             
     
 
@@ -774,6 +792,25 @@ def calc_yield():
     yield_table = yield_table.reindex(sorted(yield_table.columns), axis=1)
 
     return yield_table
+
+    print("\n================ PRESCALE / LIVETIME CHECK ================")
+
+    for i in range(len(makeList("run number"))):
+        print(
+            "Run =", int(makeList("run number")[i]),
+            "HMS_PS =", makeList("HMS_PS")[i],
+            "SHMS_PS =", makeList("SHMS_PS")[i],
+            "HMSTRIG =", makeList("HMSTRIG_scaler")[i],
+            "SHMSTRIG =", makeList("SHMSTRIG_scaler")[i],
+            "CPULT =", yield_dict["CPULT_phys"][i],
+            "HMS_ELT =", yield_dict["HMS3of4ELT"][i],
+            "SHMS_ELT =", yield_dict["SHMS3of4ELT"][i],
+            "HMS_yield =", yield_HMS_notrack[i],
+            "SHMS_yield =", yield_SHMS_notrack[i]
+        )
+
+    print("===========================================================\n")
+
 
 def mergeDicts():
     '''
@@ -958,7 +995,7 @@ def plot_yield():
         plt.subplot(2,3,1)    
         plt.grid(zorder=1)
         plt.xlim(0,100)
-        plt.ylim(0.9,1.10)
+        plt.ylim(0.9,1.20)
         plt.plot([0,100], [1,1], 'r-',zorder=2)
         
         
@@ -1001,7 +1038,7 @@ def plot_yield():
         plt.subplot(2,3,2)    
         plt.grid(zorder=1)
         plt.xlim(0,100)
-        plt.ylim(0.9,1.04)
+        plt.ylim(0.9,1.20)
         plt.plot([0,100], [1,1], 'r-',zorder=2)
         
         
@@ -1068,7 +1105,7 @@ def plot_yield():
         plt.subplot(2,3,3)    
         plt.grid(zorder=1)
         plt.xlim(0,100)
-        plt.ylim(0.9,1.04)
+        plt.ylim(0.9,1.20)
         plt.plot([0,100], [1,1], 'r-',zorder=2)
         
         
@@ -1166,7 +1203,7 @@ def plot_yield():
         plt.subplot(2,3,4)    
         plt.grid(zorder=1)
         plt.xlim(0,100)
-        plt.ylim(0.75,1.10)
+        plt.ylim(0.9,1.20)
         plt.plot([0,100], [1,1], 'r-',zorder=2)
         
         if(np.isnan(yield_data["yieldRel_SHMS_scaler"][0])== False):
@@ -1207,7 +1244,7 @@ def plot_yield():
         plt.subplot(2,3,5)    
         plt.grid(zorder=1)
         plt.xlim(0,100)
-        plt.ylim(0.4,1.10)
+        plt.ylim(0.9,1.20)
         plt.plot([0,100], [1,1], 'r-',zorder=2)
         
         if(np.isnan(yield_data["yieldRel_SHMS_notrack"][0])== False):
@@ -1277,7 +1314,7 @@ def plot_yield():
         plt.subplot(2,3,6)    
         plt.grid(zorder=1)
         plt.xlim(0,100)
-        plt.ylim(0.4,1.10)
+        plt.ylim(0.9,1.20)
         plt.plot([0,100], [1,1], 'r-',zorder=2)
         
         
@@ -1360,13 +1397,33 @@ def plot_yield():
             plt.title('SHMS Carbon %s-%s' % (int(min(yield_data["run number"])),int(max(yield_data["run number"]))), fontsize =16)
     
 
-    if "SHMS" in inp_name.upper():
+    # Determine spectrometer
+    name_upper = inp_name.upper()
+
+    if "SHMS" in name_upper:
         spectrometer = "SHMS"
-    else:
+    elif "HMS" in name_upper:
         spectrometer = "HMS"
+    else:
+        spectrometer = "Both"
+
+
+    # Determine beam energy from input name
+    if "6-4" in inp_name.lower():
+        beam_energy = "6.4GeV"
+    elif "7-9" in inp_name.lower():
+        beam_energy = "7.9GeV"
+
+    elif "9-2" in inp_name.lower():
+        if "pt1" in inp_name.lower():
+            beam_energy = "9.2GeV_pt1"
+        elif "pt2" in inp_name.lower():
+            beam_energy = "9.2GeV_pt2"
+    else:
+        beam_energy = "UnknownEnergy"
 
     plt.tight_layout()
-    plt.savefig(SCRIPTPATH+'/luminosity/OUTPUTS/plots/Yield_%s_%s_%s.png' % (spectrometer, out_f.split("yield_data_")[1].replace(".csv",""),"relYieldPlot"))
+    plt.savefig(SCRIPTPATH+'/luminosity/OUTPUTS/plots/%s_Yield_%s_%s_%s.png' % (beam_energy, spectrometer, out_f.split("yield_data_")[1].replace(".csv",""),"relYieldPlot"))
         
     #########################################################################################################################################################
 
@@ -1377,7 +1434,7 @@ def plot_yield():
         plt.subplot(2,3,1)    
         plt.grid(zorder=1)
         plt.xlim(0,(max(yield_data["rate_HMS"])/1000)+5)
-        plt.ylim(0.9,1.04)
+        plt.ylim(0.9, 1.2)
         plt.plot([0,(max(yield_data["rate_HMS"])/1000)+5], [1,1], 'r-',zorder=2)
         
         if(np.isnan(yield_data["yieldRel_HMS_scaler"][0])== False):
@@ -1419,7 +1476,7 @@ def plot_yield():
         plt.subplot(2,3,2)    
         plt.grid(zorder=1)
         plt.xlim(0,(max(yield_data["rate_HMS"])/1000)+5)
-        plt.ylim(0.9,1.04)
+        plt.ylim(0.9,1.20)
         plt.plot([0,(max(yield_data["rate_HMS"])/1000)+5], [1,1], 'r-',zorder=2)
         
         if(np.isnan(yield_data["yieldRel_HMS_notrack"][0])== False):
@@ -1456,7 +1513,7 @@ def plot_yield():
         plt.subplot(2,3,3)    
         plt.grid(zorder=1)
         plt.xlim(0,(max(yield_data["rate_HMS"])/1000)+5)
-        plt.ylim(0.9,1.04)
+        plt.ylim(0.9,1.20)
         plt.plot([0,(max(yield_data["rate_HMS"])/1000)+5], [1,1], 'r-',zorder=2)
         
         if(np.isnan(yield_data["yieldRel_HMS_track"][0])== False):
@@ -1492,7 +1549,7 @@ def plot_yield():
         plt.subplot(2,3,4)    
         plt.grid(zorder=1)
         plt.xlim(0,(max(yield_data["rate_SHMS"])/1000)+5)
-        plt.ylim(0.9,1.10)
+        plt.ylim(0.9,1.20)
         plt.plot([0,(max(yield_data["rate_SHMS"])/1000)+5], [1,1], 'r-',zorder=2)
         
         if(np.isnan(yield_data["yieldRel_SHMS_scaler"][0])== False):
@@ -1526,7 +1583,7 @@ def plot_yield():
         plt.subplot(2,3,5)    
         plt.grid(zorder=1)
         plt.xlim(0,(max(yield_data["rate_SHMS"])/1000)+5)
-        plt.ylim(0.4,1.10)
+        plt.ylim(0.9,1.20)
         plt.plot([0,(max(yield_data["rate_SHMS"])/1000)+5], [1,1], 'r-',zorder=2)
         
         if(np.isnan(yield_data["yieldRel_SHMS_notrack"][0])== False):
@@ -1562,7 +1619,7 @@ def plot_yield():
         plt.subplot(2,3,6)    
         plt.grid(zorder=1)
         plt.xlim(0,(max(yield_data["rate_SHMS"])/1000)+5)
-        plt.ylim(0.4,1.10)
+        plt.ylim(0.9,1.20)
         plt.plot([0,(max(yield_data["rate_SHMS"])/1000)+5], [1,1], 'r-',zorder=2)
         
         if(np.isnan(yield_data["yieldRel_SHMS_track"][0])== False):
@@ -1593,13 +1650,32 @@ def plot_yield():
         else :
             plt.title('SHMS Carbon %s-%s' % (int(min(yield_data["run number"])),int(max(yield_data["run number"]))), fontsize =16)
 
-    if "SHMS" in inp_name.upper():
+    # Determine spectrometer
+    name_upper = inp_name.upper()
+
+    if "SHMS" in name_upper:
         spectrometer = "SHMS"
-    else:
+    elif "HMS" in name_upper:
         spectrometer = "HMS"
+    else:
+        spectrometer = "Both"
+
+
+    # Determine beam energy from input name
+    if "6-4" in inp_name.lower():
+        beam_energy = "6.4GeV"
+    elif "7-9" in inp_name.lower():
+        beam_energy = "7.9GeV"
+    elif "9-2" in inp_name.lower():
+        if "pt1" in inp_name.lower():
+            beam_energy = "9.2GeV_pt1"
+        elif "pt2" in inp_name.lower():
+            beam_energy = "9.2GeV_pt2"
+    else:
+        beam_energy = "UnknownEnergy"
 
     plt.tight_layout()
-    plt.savefig(SCRIPTPATH+'/luminosity/OUTPUTS/plots/Yield_%s_%s_%s.png' % (spectrometer, out_f.split("yield_data_")[1].replace(".csv",""),"raterelYieldPlot"))
+    plt.savefig(SCRIPTPATH+'/luminosity/OUTPUTS/plots/%s_Yield_%s_%s_%s.png' % (beam_energy, spectrometer, out_f.split("yield_data_")[1].replace(".csv",""),"raterelYieldPlot"))
             
 
     #########################################################################################################################################################
@@ -1609,7 +1685,7 @@ def plot_yield():
     #Ratio accp/total scaler vs current
     plt.subplot(2,3,1)    
     plt.grid(zorder=1)
-    #plt.xlim(0,100)
+    ##plt.xlim(0,100)
     plt.scatter(yield_data["current"],(yield_data["HMS_scaler_accp"]+yield_data["SHMS_scaler_accp"])/(yield_data["HMSTRIG_scaler"]+yield_data["SHMSTRIG_scaler"]),color='blue',zorder=4,label="_nolegend_")
     plt.ylabel('Accp/Total scaler count', fontsize=16)
     plt.xlabel('Current [uA]', fontsize =16)
@@ -1623,9 +1699,10 @@ def plot_yield():
     #Scaler EDTM rate vs current
     plt.subplot(2,3,2)    
     plt.grid(zorder=1)
-    #plt.xlim(0,100)
-    plt.scatter(yield_data["current"],yield_data["sent_edtm"]/yield_data["time"],color='blue',zorder=4,label="_nolegend_")
-    plt.scatter(yield_data["current"],yield_data["sent_edtm_PS"]/yield_data["time"],color='red',zorder=4,label="_nolegend_")
+    ##plt.xlim(0,100)
+    plt.scatter(yield_data["current"],yield_data["sent_edtm"]/yield_data["time"],color='blue',zorder=4,label="sent EDTM")
+    plt.scatter(yield_data["current"],yield_data["sent_edtm_PS"]/yield_data["time"],color='red',zorder=4,label="pre-scaled sent EDTM")
+    plt.legend(prop={'size': 7})
     plt.ylabel('Scaler EDTM rate [Hz]', fontsize=16)
     plt.xlabel('Current [uA]', fontsize =16)
     if target == 'LD2' :
@@ -1638,7 +1715,7 @@ def plot_yield():
     #EDTM vs HMS Rate
     plt.subplot(2,3,3)    
     plt.grid(zorder=1)
-    #plt.xlim(0,100)
+    ##plt.xlim(0,100)
     plt.scatter(yield_data["rate_HMS"]/1000,yield_data["accp_edtm"]/(yield_data["time"]*1000),color='blue',zorder=4,label="_nolegend_")
     plt.ylabel('EDTM Rate [kHz]', fontsize=16)
     plt.xlabel('HMS %s Rate [kHz]' % (str(HMSscaler)), fontsize =16)
@@ -1652,7 +1729,7 @@ def plot_yield():
     #TLT vs Current
     plt.subplot(2,3,4)    
     plt.grid(zorder=1)
-    #plt.xlim(0,100)
+    ##plt.xlim(0,100)
     plt.errorbar(yield_data["current"],yield_data["TLT"],yerr=yield_data["TLT"]*yield_data["uncern_TLT"],color='black',linestyle='None',zorder=3,label="_nolegend_")
     plt.scatter(yield_data["current"],yield_data["TLT"],color='blue',zorder=4,label="_nolegend_")
     plt.ylabel('TLT', fontsize=16)
@@ -1667,7 +1744,7 @@ def plot_yield():
     #Time vs current
     plt.subplot(2,3,5)    
     plt.grid(zorder=1)
-    #plt.xlim(0,100)
+    ##plt.xlim(0,100)
     plt.scatter(yield_data["current"],yield_data["time"]/70,color='blue',zorder=4,label="_nolegend_")
     plt.ylabel('Time [min]', fontsize=16)
     plt.xlabel('Current [uA]', fontsize =16)
@@ -1682,7 +1759,7 @@ def plot_yield():
     #EDTM vs SHMS Rate
     plt.subplot(2,3,6)    
     plt.grid(zorder=1)
-    #plt.xlim(0,100)
+    ##plt.xlim(0,100)
     plt.scatter(yield_data["rate_SHMS"]/1000,yield_data["accp_edtm"]/(yield_data["time"]*1000),color='blue',zorder=4,label="_nolegend_")
     plt.ylabel('EDTM Rate [kHz]', fontsize=16)
     plt.xlabel('SHMS %s Rate [kHz]' % (str(SHMSscaler)), fontsize =16)
@@ -1693,13 +1770,32 @@ def plot_yield():
     else :
         plt.title('SHMS Carbon %s-%s' % (int(min(yield_data["run number"])),int(max(yield_data["run number"]))), fontsize =16)
 
-    if "SHMS" in inp_name.upper():
+    # Determine spectrometer
+    name_upper = inp_name.upper()
+
+    if "SHMS" in name_upper:
         spectrometer = "SHMS"
-    else:
+    elif "HMS" in name_upper:
         spectrometer = "HMS"
+    else:
+        spectrometer = "Both"
+
+
+    # Determine beam energy from input name
+    if "6-4" in inp_name.lower():
+        beam_energy = "6.4GeV"
+    elif "7-9" in inp_name.lower():
+        beam_energy = "7.9GeV"
+    elif "9-2" in inp_name.lower():
+        if "pt1" in inp_name.lower():
+            beam_energy = "9.2GeV_pt1"
+        elif "pt2" in inp_name.lower():
+            beam_energy = "9.2GeV_pt2"
+    else:
+        beam_energy = "UnknownEnergy"
 
     plt.tight_layout()
-    plt.savefig(SCRIPTPATH+'/luminosity/OUTPUTS/plots/Yield_%s_%s_%s.png' % (spectrometer, out_f.split("yield_data_")[1].replace(".csv",""),"edtmPlot"))
+    plt.savefig(SCRIPTPATH+'/luminosity/OUTPUTS/plots/%s_Yield_%s_%s_%s.png' % (beam_energy, spectrometer, out_f.split("yield_data_")[1].replace(".csv",""),"edtmPlot"))
             
     #########################################################################################################################################################
 
@@ -1710,7 +1806,7 @@ def plot_yield():
         plt.subplot(2,4,1)    
         plt.grid(zorder=1)
         plt.xlim(0,100)
-        plt.ylim(0.9,1.04)
+        plt.ylim(0.9,1.20)
         plt.plot([0,100], [1,1], 'r-',zorder=2)
         
         ''' if(np.isnan(yield_data["yieldRel_HMS_scaler"][0])== False):
@@ -1741,8 +1837,8 @@ def plot_yield():
         #HMS plot track
         plt.subplot(2,4,2)    
         plt.grid(zorder=1)
-        #plt.xlim(0,100)
-        plt.ylim(0.9,1.04)
+        plt.xlim(0,100)
+        plt.ylim(0.9,1.20)
         plt.plot([0,100], [1,1], 'r-',zorder=2)
         
         '''if(np.isnan(yield_data["yieldRel_HMS_track"][0])== False):
@@ -1773,7 +1869,7 @@ def plot_yield():
         #HMS track eff vs HMS Rate
         plt.subplot(2,4,3)    
         plt.grid(zorder=1)
-        #plt.xlim(0,100)
+        # plt.xlim(0,100)
         plt.errorbar(yield_data["rate_HMS"]/1000,yield_data["HMS_track"],yerr=yield_data["HMS_track"]*yield_data["HMS_track_uncern"],color='black',linestyle='None',zorder=3,label="_nolegend_")
         plt.scatter(yield_data["rate_HMS"]/1000,yield_data["HMS_track"],color='blue',zorder=4,label="_nolegend_")
         plt.ylabel('HMS track eff', fontsize=16)
@@ -1788,7 +1884,7 @@ def plot_yield():
     #TLT vs Current 
     '''plt.subplot(2,4,4)    
     plt.grid(zorder=1)
-    #plt.xlim(0,100)
+    ##plt.xlim(0,100)
     plt.errorbar(yield_data["current"],yield_data["TLT"],yerr=yield_data["TLT"]*yield_data["uncern_TLT"],color='black',linestyle='None',zorder=3,label="_nolegend_")
     plt.scatter(yield_data["current"],yield_data["TLT"],color='blue',zorder=4,label="_nolegend_")
     plt.ylabel('TLT', fontsize=16)
@@ -1833,10 +1929,10 @@ def plot_yield():
     else: 
         plt.xlabel('HMS ElReal (PS4) Rate (kHz)', fontsize =12)
         plt.errorbar(yield_data["rate_HMS"]/1000,yield_data["TLT"],yerr=yield_data["TLT"]*yield_data["uncern_TLT"],color='black',linestyle='None',zorder=3,label="_nolegend_")
-        plt.scatter(yield_data["rate_HMS"]/1000,yield_data["TLT"],color='red',zorder=4,label="_nolegend_")
+        plt.scatter(yield_data["rate_HMS"]/1000,yield_data["TLT"],color='red',zorder=4,label="EDTM") #TLT using EDTM
        
-        plt.errorbar(yield_data["rate_HMS"]/1000,yield_data["TLT_ELT_HMS"],yerr=yield_data["uncern_TLT_ELT_HMS"],color='black',linestyle='None',zorder=3,label="_nolegend_")
-        plt.scatter(yield_data["rate_HMS"]/1000,yield_data["TLT_ELT_HMS"],color='blue',zorder=4,label="_nolegend_")
+        plt.errorbar(yield_data["rate_HMS"]/1000,yield_data["TLT_ELT_HMS"],yerr=np.abs(yield_data["uncern_TLT_ELT_HMS"]),color='black',linestyle='None',zorder=3,label="_nolegend_")
+        plt.scatter(yield_data["rate_HMS"]/1000,yield_data["TLT_ELT_HMS"],color='blue',zorder=4,label="CPULT + ELT") #TLT using CPULT + ELT
        
        
         #a_fit_HMS_tltVSrate, cov_HMS_tltVSrate = curve_fit(linfunc,yield_data["rate_HMS"]/1000, yield_data["TLT"], sigma=yield_data["uncern_TLT"], absolute_sigma = True)
@@ -1867,22 +1963,23 @@ def plot_yield():
     
     if "SHMS" in inp_name.upper():
         plt.errorbar(yield_data["SHMS_DataRate"],yield_data["CPULT_phys"],yerr=yield_data["CPULT_phys"]*yield_data["uncern_CPULT_phys"],color='black',linestyle='None',zorder=3,label="_nolegend_")
-        plt.scatter(yield_data["SHMS_DataRate"],yield_data["CPULT_phys"],color='blue',zorder=4,label="_nolegend_")
+        plt.scatter(yield_data["SHMS_DataRate"],yield_data["CPULT_phys"],color='blue',zorder=4,label="physics")
         
         plt.errorbar(yield_data["SHMS_DataRate"],yield_data["CPULT_TLT_SHMS"],yerr=yield_data["CPULT_TLT_SHMS"]*(yield_data["SHMS3of4ELT_err"] + yield_data["uncern_TLT"]), color='black', linestyle='None', zorder=3, label="_nolegend_")
-        plt.scatter(yield_data["SHMS_DataRate"],yield_data["CPULT_TLT_SHMS"],color='red',zorder=4,label="_nolegend_")
+        plt.scatter(yield_data["SHMS_DataRate"],yield_data["CPULT_TLT_SHMS"],color='red',zorder=4,label="TLT/ELT")
     elif "HMS" in inp_name.upper():
         plt.errorbar(yield_data["HMS_DataRate"],yield_data["CPULT_phys"],yerr=yield_data["CPULT_phys"]*yield_data["uncern_CPULT_phys"],color='black',linestyle='None',zorder=3,label="_nolegend_")
-        plt.scatter(yield_data["HMS_DataRate"],yield_data["CPULT_phys"],color='blue',zorder=4,label="_nolegend_")
+        plt.scatter(yield_data["HMS_DataRate"],yield_data["CPULT_phys"],color='blue',zorder=4,label="physics")
         
         plt.errorbar(yield_data["HMS_DataRate"],yield_data["CPULT_TLT_HMS"],yerr=yield_data["CPULT_TLT_HMS"]*(yield_data["uncern_ELT2_HMS"] + yield_data["uncern_TLT"]), color='black', linestyle='None', zorder=3, label="_nolegend_")
-        plt.scatter(yield_data["HMS_DataRate"],yield_data["CPULT_TLT_HMS"],color='red',zorder=4,label="_nolegend_")
+        plt.scatter(yield_data["HMS_DataRate"],yield_data["CPULT_TLT_HMS"],color='red',zorder=4,label="TLT/ELT")
     else:
         plt.errorbar(yield_data["SHMS_DataRate"] + yield_data["HMS_DataRate"], yield_data["CPULT_phys"], yerr=yield_data["CPULT_phys"]*yield_data["uncern_CPULT_phys"], color='black', linestyle='None', zorder=3, label="_nolegend_")
-        plt.scatter(yield_data["SHMS_DataRate"] + yield_data["HMS_DataRate"],yield_data["CPULT_phys"],color='blue',zorder=4,label="_nolegend_")
+        plt.scatter(yield_data["SHMS_DataRate"] + yield_data["HMS_DataRate"],yield_data["CPULT_phys"],color='blue',zorder=4,label="physics")
 
         plt.errorbar(yield_data["SHMS_DataRate"] + yield_data["HMS_DataRate"], yield_data["CPULT_TLT_SHMS"], yerr=yield_data["CPULT_TLT_SHMS"]*(yield_data["SHMS3of4ELT_err"] + yield_data["uncern_TLT"]), color='black', linestyle='None', zorder=3, label="_nolegend_")
-        plt.scatter(yield_data["SHMS_DataRate"] + yield_data["HMS_DataRate"],yield_data["CPULT_TLT_SHMS"],color='red',zorder=4,label="_nolegend_")
+        plt.scatter(yield_data["SHMS_DataRate"] + yield_data["HMS_DataRate"],yield_data["CPULT_TLT_SHMS"],color='red',zorder=4,label="TLT/ELT")
+    plt.legend(prop={'size': 7})
     plt.ylabel('CPULT', fontsize=16)
     plt.xlabel('Prescaled Data Rate (Hz)', fontsize =12)
     if target == 'LD2' :
@@ -1897,7 +1994,7 @@ def plot_yield():
         plt.subplot(2,4,5)    
         plt.grid(zorder=1)
         plt.xlim(0,100)
-        plt.ylim(0.9,1.10)
+        plt.ylim(0.9,1.20)
         plt.plot([0,100], [1,1], 'r-',zorder=2)
         
         '''if(np.isnan(yield_data["yieldRel_SHMS_scaler"][0])== False):
@@ -1928,8 +2025,8 @@ def plot_yield():
         #SHMS plot track
         plt.subplot(2,4,6)    
         plt.grid(zorder=1)
-        #plt.xlim(0,100)
-        plt.ylim(0.4,1.10)
+        plt.xlim(0,100)
+        plt.ylim(0.9,1.20)
         plt.plot([0,100], [1,1], 'r-',zorder=2)
         
         ''' if(np.isnan(yield_data["yieldRel_SHMS_track"][0])== False):
@@ -1971,13 +2068,32 @@ def plot_yield():
         else :
             plt.title('SHMS Carbon %s-%s' % (int(min(yield_data["run number"])),int(max(yield_data["run number"]))), fontsize =12)
     
-    if "SHMS" in inp_name.upper():
+    # Determine spectrometer
+    name_upper = inp_name.upper()
+
+    if "SHMS" in name_upper:
         spectrometer = "SHMS"
-    else:
+    elif "HMS" in name_upper:
         spectrometer = "HMS"
+    else:
+        spectrometer = "Both"
+
+
+    # Determine beam energy from input name
+    if "6-4" in inp_name.lower():
+        beam_energy = "6.4GeV"
+    elif "7-9" in inp_name.lower():
+        beam_energy = "7.9GeV"
+    elif "9-2" in inp_name.lower():
+        if "pt1" in inp_name.lower():
+            beam_energy = "9.2GeV_pt1"
+        elif "pt2" in inp_name.lower():
+            beam_energy = "9.2GeV_pt2"
+    else:
+        beam_energy = "UnknownEnergy"
 
     plt.tight_layout()
-    plt.savefig(SCRIPTPATH+'/luminosity/OUTPUTS/plots/Yield_%s_%s_%s.png' % (spectrometer, out_f.split("yield_data_")[1].replace(".csv",""),"logPlot"))
+    plt.savefig(SCRIPTPATH+'/luminosity/OUTPUTS/plots/%s_Yield_%s_%s_%s.png' % (beam_energy, spectrometer, out_f.split("yield_data_")[1].replace(".csv",""),"logPlot"))
             
     #plt.show()
 

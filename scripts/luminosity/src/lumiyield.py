@@ -258,7 +258,7 @@ cut_f = '/DB/CUTS/run_type/lumi.cuts'
 
 if ((not HMS_PS == None) and (not SHMS_PS == None)) or (not COIN_PS == None): #normal case for kaonLT and most of PionLT - heinricn 2024/03/22
     if ANATYPE == "Pion":
-        cuts = ["h_cal_nt","h_cer_nt","p_cal_nt","p_hgcer_nt","p_ngcer_nt","p_aero_nt","h_cal","h_cer","p_cal","p_hgcer","p_ngcer","p_aero","p_ngcer","p_%scut_lumi_nt" % SHMS_PID,"h_%scut_lumi_nt" % HMS_PID,"p_%scut_lumi" % SHMS_PID,"h_%scut_lumi" % HMS_PID,"c_noedtm","c_edtm","c_edtmHMS","c_edtmSHMS","c_curr","h_%strack_lumi_before" % HMS_PID,"h_%strack_lumi_after" % HMS_PID,"p_%strack_lumi_before" % SHMS_PID,"p_%strack_lumi_after" % SHMS_PID,"c_epitrack_lumi", "c_epitrack_lumi_rand","c_epi_nt_lumi", "c_epi_nt_lumi_rand"]
+        cuts = ["h_cal_nt","h_cer_nt","p_cal_nt","p_hgcer_nt","p_ngcer_nt","p_aero_nt","h_cal","h_cer","p_cal","p_hgcer","p_ngcer","p_aero","p_ngcer","p_%scut_lumi_nt" % SHMS_PID,"h_%scut_lumi_nt" % HMS_PID,"p_%scut_lumi" % SHMS_PID,"h_%scut_lumi" % HMS_PID,"c_noedtm","c_edtm","c_edtmHMS","c_edtmSHMS","c_curr","h_%strack_lumi_before" % HMS_PID,"h_%strack_lumi_after" % HMS_PID,"p_%strack_lumi_before" % SHMS_PID,"p_%strack_lumi_after" % SHMS_PID,"c_epitrack_lumi", "c_epitrack_lumi_rand","c_epi_nt_lumi", "c_epi_nt_lumi_rand", "h_cal_nt","h_cer_nt","p_cal_nt","p_hgcer_nt","p_ngcer_nt","p_aero_nt","h_cal","h_cer","p_cal","p_hgcer","p_ngcer","p_aero","p_ngcer","p_%scut_lumi_nt" % SHMS_PID,"h_%scut_lumi_nt" % HMS_PID,"p_%scut_lumi" % SHMS_PID,"h_%scut_lumi" % HMS_PID,"c_noedtm","c_edtm","c_edtmHMS","c_edtmSHMS","c_curr","h_%strack_lumi_before" % HMS_PID,"h_%strack_lumi_after" % HMS_PID,"p_%strack_lumi_before" % SHMS_PID,"p_%strack_lumi_after" % SHMS_PID,"c_epitrack_lumi","c_epitrack_lumi_rand","c_epi_nt_lumi","c_epi_nt_lumi_rand","c_Raw_inside","c_Raw_total"]#,"c_Raw_SysIn","c_Raw_SysOut"]
     else:
         cuts = ["h_cal_nt","h_cer_nt","p_cal_nt","p_hgcer_nt","p_aero_nt","h_cal","h_cer","p_cal","p_hgcer","p_aero","p_%scut_lumi_nt" % SHMS_PID,"h_%scut_lumi_nt" % HMS_PID,"p_%scut_lumi" % SHMS_PID,"h_%scut_lumi" % HMS_PID,"c_noedtm","c_edtm","c_edtmHMS","c_edtmSHMS","c_curr","h_%strack_lumi_before" % HMS_PID,"h_%strack_lumi_after" % HMS_PID,"p_%strack_lumi_before" % SHMS_PID,"p_%strack_lumi_after" % SHMS_PID,"c_epitrack_lumi", "c_epitrack_lumi_rand","c_epi_nt_lumi", "c_epi_nt_lumi_rand"]
 else:
@@ -305,9 +305,8 @@ SCALER TREE, TSP
 if SHMS_PS == None:
     s_tree = up.open(rootName)["TSH"]
 else:
-    s_tree = up.open(rootName)["TSP"]
-
-#sh_tree = up.open(rootName)["TSH"]
+    s_tree = up.open(rootName)["TSH"]
+    sh_tree = up.open(rootName)["TSP"]
 ################################################################################################################################################
 
 for ps in PS_names:
@@ -360,7 +359,7 @@ def pid_cuts():
 
     if (not COIN_PS == None):
         CTime_ePiCoinTime_ROC2 = np.asarray(tree["CTime_ePiCoinTime_ROC2"])
-        CTime_CoinTime_RAW_ROC2 = np.asarray(tree["CTime_CoinTime_RAW_ROC2"])
+        CTime_CoinTime_RAW_ROC2 = up.open(rootName)["T"]["CTime.CoinTime_RAW_ROC2"].array(library="np")
     
     ###########################
     ######## 1D plots  ########
@@ -423,8 +422,11 @@ def pid_cuts():
     
     if (not COIN_PS == None):
         ax = f.add_subplot(338)
-        ax.hist(c.add_cut(CTime_CoinTime_RAW_ROC2,"c_Raw_total"),bins=c.setbin(CTime_CoinTime_RAW_ROC2,1600,-150,250),label='no cut',histtype='step',alpha=0.5, stacked=True, fill=True)
-        ax.hist(c.add_cut(CTime_CoinTime_RAW_ROC2,"c_Raw_inside"), bins=c.setbin(CTime_CoinTime_RAW_ROC2,1600,-150,250),label='cut',histtype='step', alpha=0.5, stacked=True, fill=True)
+        # Coin blocking correction added by KR
+        raw_total = CTime_CoinTime_RAW_ROC2[(CTime_CoinTime_RAW_ROC2 > -150) & (CTime_CoinTime_RAW_ROC2 < 250)]
+        raw_inside = CTime_CoinTime_RAW_ROC2[(CTime_CoinTime_RAW_ROC2 > 25) & (CTime_CoinTime_RAW_ROC2 < 135)]
+        ax.hist(raw_total,bins=c.setbin(CTime_CoinTime_RAW_ROC2,1600,-150,250),label='no cut',histtype='step',alpha=0.5,stacked=True,fill=True)
+        ax.hist(raw_inside,bins=c.setbin(CTime_CoinTime_RAW_ROC2,1600,-150,250),label='cut',histtype='step',alpha=0.5,stacked=True,fill=True)
         plt.yscale('log')
         plt.xlabel('CTime_CoinTime_RAW_ROC2 + CoinBlocking Cut')
         plt.ylabel('Count')
@@ -763,12 +765,9 @@ def analysis():
 
     # Applies edtm window cuts to edtm to get accepted edtm events
     EDTM = c.add_cut(T_coin_pEDTM_tdcTimeRaw,"c_edtm")
-    EDTM_SHMS = [x
-                 for (x,evt) in zip(c.add_cut(T_coin_pEDTM_tdcTimeRaw,"c_edtm"),tree["EvtType"])
-                 if evt == 1 or evt == 3]
-    EDTM_HMS = [x
-                for (x,evt) in zip(c.add_cut(T_coin_pEDTM_tdcTimeRaw,"c_edtm"),tree["EvtType"])
-                if evt == 2 or evt == 3]
+
+    EDTM_SHMS = EDTM
+    EDTM_HMS = EDTM
 
     for ps in PS_names:
         if ps == "PS1" or ps == "PS2":
@@ -870,18 +869,31 @@ def analysis():
         c_noTrack_Rand = c.add_cut(tree["CTime_ePiCoinTime_ROC2"], "c_epi_nt_lumi_rand")
         c_Track = c.add_cut(tree["CTime_ePiCoinTime_ROC2"], "c_epitrack_lumi")
         c_Track_Rand = c.add_cut(tree["CTime_ePiCoinTime_ROC2"], "c_epitrack_lumi_rand")
-        # c_Raw_inside = c.add_cut(tree["CTime_CoinTime_RAW_ROC2"], "c_Raw_inside")
-        # c_Raw_total = c.add_cut(tree["CTime_CoinTime_RAW_ROC2"], "c_Raw_total")
-        CTime_CoinTime_RAW_ROC2 = np.asarray(tree["CTime.CoinTime_RAW_ROC2"])
-        CTime_CoinTime_RAW_ROC2 = np.asarray(tree["CTime.CoinTime_RAW_ROC2"])
+        c_Raw_inside = c.add_cut(tree["CTime_CoinTime_RAW_ROC2"], "c_Raw_inside")
+        c_Raw_total = c.add_cut(tree["CTime_CoinTime_RAW_ROC2"], "c_Raw_total")
+        CTime_CoinTime_RAW_ROC2 = up.open(rootName)["T"]["CTime.CoinTime_RAW_ROC2"].array(library="np")
 
-        raw_inside_mask = ((CTime_CoinTime_RAW_ROC2 < 135) & (CTime_CoinTime_RAW_ROC2 > 25))
-
-        raw_total_mask = ((CTime_CoinTime_RAW_ROC2 < 250) & (CTime_CoinTime_RAW_ROC2 > -150))
-
-        c_Raw_inside = CTime_CoinTime_RAW_ROC2[raw_inside_mask]
-        c_Raw_total = CTime_CoinTime_RAW_ROC2[raw_total_mask]
+        print("c_Track =",len(c_Track))
+        
+        c_Raw_inside = c.add_cut(CTime_CoinTime_RAW_ROC2, "c_Raw_inside")
+        c_Raw_total = c.add_cut(CTime_CoinTime_RAW_ROC2, "c_Raw_total")
+        c_Raw_sysin = c_Raw_total[(c_Raw_total > 30) & (c_Raw_total < 130)]
+        c_Raw_sysout = c_Raw_total[(c_Raw_total > 20) & (c_Raw_total < 140)]
     
+        # Quick diagnostic plot
+        plt.figure()
+        plt.hist(c_Raw_total,bins=200,range=(-150,250),histtype="step",label="Coin events")
+        plt.axvline(25,linestyle="--",color='black', label = 'Coin cut')
+        plt.axvline(135,linestyle="--",color='black')
+        plt.yscale("log")
+        plt.xlabel("CTime.CoinTime_RAW_ROC2 [ns]")
+        plt.ylabel("Counts")
+        plt.title("Run %s - %.0f uA" % (runNum,report_current))
+        plt.legend()
+        plt.savefig("coin_blocking_%s_%.0fuA.png" % (runNum,report_current))
+        plt.close()
+
+        print("CoinBlock:",report_current,"Total:",len(c_Raw_total),"Inside:",len(c_Raw_inside),"Corr: %.8f" % (len(c_Raw_inside)/len(c_Raw_total)))
     # Creates a dictionary for the calculated luminosity values 
     # Seperated this into cases where PS are on
     if (not COIN_PS == None):
@@ -899,9 +911,11 @@ def analysis():
             "accp_edtm" : (len(EDTM)),
             "paccp_edtm" : (len(EDTM_SHMS)),
             "haccp_edtm" : (len(EDTM_HMS)),
-            "CoinBlocking_Corr" : (len(c_Raw_inside)/len(c_Raw_total)),
-            "CoinBlocking_Total" : (len(c_Raw_total)),
-            "CoinBlocking_Inside" : (len(c_Raw_inside)),    
+            "CoinBlocking_Corr" : len(c_Raw_inside)/len(c_Raw_total),
+            "CoinBlocking_Total" : len(c_Raw_total),
+            "CoinBlocking_Inside" : len(c_Raw_inside),
+            "CoinBlocking_SysOut" : len(c_Raw_sysout),
+            "CoinBlocking_SysIn" : len(c_Raw_sysin),    
         }
     elif ((not HMS_PS == None) and (not SHMS_PS == None)):
         track_info = {
@@ -986,10 +1000,10 @@ def main():
     # lumi_data = {**scalers , **track_info} # only python 3.5+
 
     # Import dictionaries
-    scalers = scaler.scaler(PS_names, HMS_PS, SHMS_PS, COIN_PS, thres_curr, report_current, runNum, MaxEvent, s_tree) 
-    if (not (COIN_PS == None)): 
+    scalers = scaler.scaler(PS_names, HMS_PS, SHMS_PS, COIN_PS, thres_curr, report_current, runNum, MaxEvent, sh_tree) 
+    if (COIN_PS is not None) or ((HMS_PS is not None) and (SHMS_PS is not None)):
         print ("Second loop of scalers to get HMS 3 of 4 eff")
-        hscalers = scaler.scaler(PS_names, HMS_PS, None, COIN_PS, thres_curr, report_current, runNum, MaxEvent, sh_tree) 
+        hscalers = scaler.scaler(PS_names, HMS_PS, None, COIN_PS, thres_curr, report_current, runNum, MaxEvent, s_tree) 
         print(hscalers["HMS3of4ELT"])
     
     track_info = analysis()
@@ -999,7 +1013,7 @@ def main():
     for d in (scalers, track_info): 
         data.update(d)
     
-    if (not (COIN_PS == None)):
+    if (COIN_PS is not None) or ((HMS_PS is not None) and (SHMS_PS is not None)):
         data["HMS3of4ELT"] = hscalers["HMS3of4ELT"]
         data["HMS3of4ELT_err"] = hscalers["HMS3of4ELT_err"]
     

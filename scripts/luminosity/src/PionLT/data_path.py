@@ -84,6 +84,23 @@ def get_file(inp_name,SCRIPTPATH):
                 inp_f = SCRIPTPATH+"/luminosity/OUTPUTS/Lumi6-4/HMS/lumi_data_Carbon.csv"
                 out_f = SCRIPTPATH+"/luminosity/OUTPUTS/Lumi6-4/HMS/yield_data_Carbon.csv"
                 print("\nGrabbing input...\n\n%s" % str(inp_f))
+    elif "7-9" in inp_name:
+        if "LH2" in inp_name.upper():
+            target = "LH2"
+            inp_f = SCRIPTPATH+"/luminosity/OUTPUTS/Lumi7-9/lumi_data_LH2.csv"
+            out_f = SCRIPTPATH+"/luminosity/OUTPUTS/Lumi7-9/yield_data_LH2.csv"
+            print("\nGrabbing input...\n\n%s" % str(inp_f))
+        if "LD2" in inp_name.upper():
+            target = "LD2"
+            inp_f = SCRIPTPATH+"/luminosity/OUTPUTS/Lumi7-9/lumi_data_LD2.csv"
+            out_f = SCRIPTPATH+"/luminosity/OUTPUTS/Lumi7-9/yield_data_LD2.csv"
+            print("\nGrabbing input...\n\n%s" % str(inp_f))
+        if "C" in inp_name.upper():
+            target = "carbon"
+            inp_f = SCRIPTPATH+"/luminosity/OUTPUTS/Lumi7-9/lumi_data_Carbon.csv"
+            out_f = SCRIPTPATH+"/luminosity/OUTPUTS/Lumi7-9/yield_data_Carbon.csv"
+            print("\nGrabbing input...\n\n%s" % str(inp_f))
+
     elif "SIDIS" in inp_name.upper():
         if "1" in inp_name.upper():
             target = "LH2"
@@ -121,6 +138,12 @@ def get_file(inp_name,SCRIPTPATH):
             inp_f = SCRIPTPATH+"/luminosity/OUTPUTS/ExclusiveLumi/lumi_data_exc5.csv"
             out_f = SCRIPTPATH+"/luminosity/OUTPUTS/ExclusiveLumi/yield_data_exc5.csv"
             print("\nGrabbing input...\n\n%s" % str(inp_f))
+    elif "TEST" in inp_name.upper():
+        target = "LD2"
+        inp_f = "/u/group/c-pionlt/USERS/kramage/hallc_replay_lt/UTIL_PION/scripts/luminosity/OUTPUTS/lumi_data_test.csv"
+        out_f = SCRIPTPATH+"/luminosity/OUTPUTS/yield_data_test.csv"
+        print("\nGrabbing input...\n\n%s" % str(inp_f))
+        
     else:
         target = "carbon"
         inp_f = SCRIPTPATH+"/luminosity/OUTPUTS/lumi_data.csv"

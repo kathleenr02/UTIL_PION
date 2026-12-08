@@ -2,7 +2,7 @@
 
 RUNLIST="$1"
 ROOTPREFIX="PionLT_replay_luminosity"
-MAXEVENTS="-1"
+MAXEVENTS="$2"
 
 if [[ -z "$RUNLIST" ]]; then
     echo "Usage: ./run_lumiyield_list.sh /full/path/to/runlist.txt"

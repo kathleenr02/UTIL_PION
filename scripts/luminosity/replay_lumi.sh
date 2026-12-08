@@ -93,25 +93,35 @@ fi
 cd "$REPLAYPATH"
 
 ###################################################################################################################################################
-echo "Running scaler replay / BCM calibration for ${RUNNUMBER}..."
 
-rm -f "$REPLAYPATH/ROOTfiles/Scalers/coin_replay_scalers_${RUNNUMBER}_${MAXEVENTS}.root"
+# Run scaler replay
+SCALER_FILE="$REPLAYPATH/ROOTfiles/Scalers/coin_replay_scalers_${RUNNUMBER}_${MAXEVENTS}.root"
+
+if [[ -f "$SCALER_FILE" ]]; then
+echo "Scaler replayfile already exists: $SCALER_FILE"
+echo "Skipping scaler replay and BCM calibration."
+else
+# Remove old BCM current param only if regenerating scalers
 rm -f "$REPLAYPATH/PARAM/HMS/BCM/CALIB/bcmcurrent_${RUNNUMBER}.param"
 
+# Run scaler replay
 eval "$REPLAYPATH/hcana -l -q -b \"SCRIPTS/COIN/SCALERS/replay_coin_scalers.C($RUNNUMBER,${MAXEVENTS})\""
 
 cd "$REPLAYPATH/CALIBRATION/bcm_current_map"
 
-root -b -l<<EOF 
+root -b -l<<EOF
 .L ScalerCalib.C
-.x run.C("${REPLAYPATH}/ROOTfiles/Scalers/coin_replay_scalers_${RUNNUMBER}_${MAXEVENTS}.root")
-.q  
+.x run.C("${SCALER_FILE}")
+.q
 EOF
 
-mv bcmcurrent_${RUNNUMBER}.param "$REPLAYPATH/PARAM/HMS/BCM/CALIB/bcmcurrent_${RUNNUMBER}.param"
+mv -f bcmcurrent_${RUNNUMBER}.param \
+"$REPLAYPATH/PARAM/HMS/BCM/CALIB/bcmcurrent_${RUNNUMBER}.param"
+
 echo "moving output: mv bcmcurrent_${RUNNUMBER}.param $REPLAYPATH/PARAM/HMS/BCM/CALIB/bcmcurrent_${RUNNUMBER}.param"
 
 cd "$REPLAYPATH"
+fi
 
 sleep 3
 
